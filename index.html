@@ -2,140 +2,258 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Wilderness Pioneer - Top-Down Survival</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Verdant Horizon: Survival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div id="game-container">
-    <!-- Layer 1: The Canvas -->
-    <canvas id="gameCanvas"></canvas>
+  <!-- Primary HTML5 Canvas Background -->
+  <canvas id="gameCanvas"></canvas>
 
-    <!-- Layer 2: HUD Overlay -->
-    <div id="hud-overlay">
-      <!-- Top-Left: Status & Time Panel -->
-      <div id="status-panel" class="hud-panel">
-        <div id="time-display">
-          <span id="time-icon">🕒</span>
-          <span id="time-text">Day 1 - Day</span>
-        </div>
-        <div id="weather-display">
-          <span id="weather-icon">☀️</span>
-          <span id="weather-text">Clear</span>
-        </div>
+  <!-- Overlay UI Layer -->
+  <div id="ui-overlay">
+
+    <!-- A. Top-Left Vitals HUD -->
+    <div id="vitals-container">
+      <div id="hp-bar" class="bar-container">
+        <div id="bar-health" class="bar-fill"></div>
+        <span id="text-health" class="bar-text">100 / 100</span>
       </div>
-
-      <!-- Top-Right: Vitals Panel -->
-      <div id="vitals-panel" class="hud-panel">
-        <div id="vital-health" class="vital-container">
-          <span class="vital-label">HP</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
-          <span class="vital-value">100/100</span>
-        </div>
-        <div id="vital-hunger" class="vital-container">
-          <span class="vital-label">Food</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
-          <span class="vital-value">100/100</span>
-        </div>
-        <div id="vital-thirst" class="vital-container">
-          <span class="vital-label">Water</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
-          <span class="vital-value">100/100</span>
-        </div>
-        <div id="vital-warmth" class="vital-container">
-          <span class="vital-label">Warm</span>
-          <div class="bar-bg"><div class="bar-fill" style="width: 100%;"></div></div>
-          <span class="vital-value">100/100</span>
-        </div>
+      <div id="hunger-bar" class="bar-container">
+        <div id="bar-hunger" class="bar-fill"></div>
+        <span id="text-hunger" class="bar-text">100 / 100</span>
       </div>
-
-      <!-- Center-Screen: Interaction Prompt -->
-      <div id="interaction-prompt" class="hidden">
-        Press [E] to Interact
+      <div id="thirst-bar" class="bar-container">
+        <div id="bar-thirst" class="bar-fill"></div>
+        <span id="text-thirst" class="bar-text">100 / 100</span>
+      </div>
+      <div id="stamina-bar" class="bar-container">
+        <div id="bar-stamina" class="bar-fill"></div>
+        <span id="text-stamina" class="bar-text">100 / 100</span>
+      </div>
+      <div id="temp-container">
+        <span id="temp-icon">🌡️</span>
+        <span id="temp-text">37.0°C - Normal</span>
       </div>
     </div>
 
-    <!-- Layer 3: Inventory & Crafting Screen -->
-    <div id="inventory-screen" class="hidden">
-      <div id="inventory-container">
-        <!-- Left Panel: Player Inventory -->
-        <div id="inventory-panel">
-          <h3>Inventory (18 Slots)</h3>
-          <div id="inventory-grid">
-            <!-- 18 Inventory Slots, first 6 are hotbar -->
-            <div class="inv-slot hotbar-mapped" data-index="0"></div>
-            <div class="inv-slot hotbar-mapped" data-index="1"></div>
-            <div class="inv-slot hotbar-mapped" data-index="2"></div>
-            <div class="inv-slot hotbar-mapped" data-index="3"></div>
-            <div class="inv-slot hotbar-mapped" data-index="4"></div>
-            <div class="inv-slot hotbar-mapped" data-index="5"></div>
-            <div class="inv-slot" data-index="6"></div>
-            <div class="inv-slot" data-index="7"></div>
-            <div class="inv-slot" data-index="8"></div>
-            <div class="inv-slot" data-index="9"></div>
-            <div class="inv-slot" data-index="10"></div>
-            <div class="inv-slot" data-index="11"></div>
-            <div class="inv-slot" data-index="12"></div>
-            <div class="inv-slot" data-index="13"></div>
-            <div class="inv-slot" data-index="14"></div>
-            <div class="inv-slot" data-index="15"></div>
-            <div class="inv-slot" data-index="16"></div>
-            <div class="inv-slot" data-index="17"></div>
+    <!-- B. Top-Right Time & Environment Tracker -->
+    <div id="top-right-hud">
+      <div class="time-box">
+        <span id="day-counter">Day 1</span>
+        <span id="time-display">12:00</span>
+        <span id="sun-moon-icon">☀️</span>
+      </div>
+      <div id="day-cycle-bar"></div>
+      <div class="weather-box">
+        <span id="biome-label">Grassland Forest</span>
+        <span id="weather-label">Clear</span>
+      </div>
+      <div id="minimap-container">
+        <canvas id="minimap-canvas" width="160" height="160"></canvas>
+        <span id="minimap-coords">0, 0</span>
+        <div class="minimap-pin">📍</div>
+      </div>
+    </div>
+
+    <!-- C. Center Screen Floating Contextual Prompt -->
+    <div id="action-prompt" style="display: none;">
+      <span class="key-badge">E</span>
+      <span id="action-text">Pick up Berry Bush</span>
+    </div>
+
+    <!-- D. Bottom-Center Quick Access Hotbar -->
+    <div id="quickbar-container">
+      <div id="quickbar-slots">
+        <div class="hotbar-slot active-slot" id="hotbar-slot-0">
+          <span class="slot-key">1</span>
+          <div id="hotbar-icon-0" class="hotbar-icon"></div>
+          <span id="hotbar-count-0" class="hotbar-count"></span>
+        </div>
+        <div class="hotbar-slot" id="hotbar-slot-1">
+          <span class="slot-key">2</span>
+          <div id="hotbar-icon-1" class="hotbar-icon"></div>
+          <span id="hotbar-count-1" class="hotbar-count"></span>
+        </div>
+        <div class="hotbar-slot" id="hotbar-slot-2">
+          <span class="slot-key">3</span>
+          <div id="hotbar-icon-2" class="hotbar-icon"></div>
+          <span id="hotbar-count-2" class="hotbar-count"></span>
+        </div>
+        <div class="hotbar-slot" id="hotbar-slot-3">
+          <span class="slot-key">4</span>
+          <div id="hotbar-icon-3" class="hotbar-icon"></div>
+          <span id="hotbar-count-3" class="hotbar-count"></span>
+        </div>
+        <div class="hotbar-slot" id="hotbar-slot-4">
+          <span class="slot-key">5</span>
+          <div id="hotbar-icon-4" class="hotbar-icon"></div>
+          <span id="hotbar-count-4" class="hotbar-count"></span>
+        </div>
+        <div class="hotbar-slot" id="hotbar-slot-5">
+          <span class="slot-key">6</span>
+          <div id="hotbar-icon-5" class="hotbar-icon"></div>
+          <span id="hotbar-count-5" class="hotbar-count"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 4. Windows & Modals -->
+
+  <!-- A. Start / Title Screen -->
+  <div id="main-menu-modal" class="screen-modal">
+    <div class="menu-content">
+      <h1>VERDANT HORIZON</h1>
+      <h2>Survival in the Wild</h2>
+      
+      <div class="menu-form-group">
+        <label for="seed-input">World Seed:</label>
+        <input type="text" id="seed-input" placeholder="Random Seed" />
+      </div>
+
+      <div class="menu-form-group">
+        <label for="difficulty-select">Difficulty:</label>
+        <select id="difficulty-select">
+          <option value="normal">Normal</option>
+          <option value="survival">Survival</option>
+          <option value="hardcore">Hardcore</option>
+        </select>
+      </div>
+
+      <div class="controls-guide">
+        <h3>Controls</h3>
+        <p><strong>WASD / Arrows:</strong> Move</p>
+        <p><strong>Left-Click:</strong> Harvest / Attack</p>
+        <p><strong>Right-Click:</strong> Consume / Use</p>
+        <p><strong>E:</strong> Interact</p>
+        <p><strong>Tab / I:</strong> Inventory</p>
+        <p><strong>1 - 6:</strong> Hotbar Slots</p>
+      </div>
+
+      <button id="btn-start-game" class="primary-btn">Enter Horizon</button>
+    </div>
+  </div>
+
+  <!-- B. Inventory & Crafting Screen -->
+  <div id="inventory-modal" class="modal hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>INVENTORY & SURVIVAL GUIDE</h2>
+        <button class="modal-close" id="btn-close-inventory">&times;</button>
+      </div>
+      
+      <div class="inventory-layout">
+        <!-- 1. Left Column - Player Inventory Grid -->
+        <div class="inventory-left-col">
+          <h3>Inventory</h3>
+          <div id="main-inventory-grid" class="grid-20">
+            <!-- 20 grid slots dynamically populated or pre-rendered -->
+          </div>
+          <div id="weight-indicator">Weight: <span id="weight-text">0.0 / 50.0kg</span></div>
+        </div>
+
+        <!-- 2. Middle Column - Character Equipment & Stats -->
+        <div class="inventory-mid-col">
+          <h3>Character</h3>
+          <div id="character-silhouette">
+            <div id="slot-equip-head" class="equip-slot" title="Head">🛡️</div>
+            <div id="slot-equip-body" class="equip-slot" title="Body">🦺</div>
+            <div id="slot-equip-hand" class="equip-slot" title="Main-Hand">⚔️</div>
+          </div>
+          <div id="stats-breakdown">
+            <h4>Stats</h4>
+            <p>Defense: <span id="stat-defense">0</span></p>
+            <p>Speed: <span id="stat-speed">100%</span></p>
+            <p>Attack Power: <span id="stat-attack">10</span></p>
+            <p>Thermal Resist: <span id="stat-thermal">0°C</span></p>
           </div>
         </div>
 
-        <!-- Right Panel: Crafting Recipes -->
-        <div id="crafting-panel">
+        <!-- 3. Right Column - Crafting System -->
+        <div class="inventory-right-col">
           <h3>Crafting</h3>
-          <div id="recipe-list">
-            <!-- Dynamically populated or statically listed recipes -->
+          <div id="crafting-tabs">
+            <button class="craft-tab active" data-category="tools">Tools</button>
+            <button class="craft-tab" data-category="survival">Survival</button>
+            <button class="craft-tab" data-category="building">Building</button>
+            <button class="craft-tab" data-category="combat">Combat</button>
+          </div>
+          
+          <div id="crafting-recipe-list">
+            <!-- Scrollable recipe list items -->
+          </div>
+
+          <div id="recipe-details">
+            <div class="recipe-detail-header">
+              <span id="recipe-icon">📦</span>
+              <div>
+                <h4 id="recipe-name">Select a Recipe</h4>
+                <p id="recipe-desc">Click an item recipe above to view details.</p>
+              </div>
+            </div>
+            <div id="recipe-reqs">
+              <!-- Ingredients checklist -->
+            </div>
+            <div id="craft-location-req">Location: None</div>
+            <div class="craft-action-row">
+              <input type="number" id="craft-qty" value="1" min="1" max="99">
+              <button id="btn-craft-item" class="primary-btn" disabled>Craft Item</button>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Layer 4: Hotbar Display -->
-    <div id="hotbar-display">
-      <div class="hotbar-slot active-slot" data-index="0">
-        <span class="hotkey-label">1</span>
-        <div class="slot-content"></div>
-      </div>
-      <div class="hotbar-slot" data-index="1">
-        <span class="hotkey-label">2</span>
-        <div class="slot-content"></div>
-      </div>
-      <div class="hotbar-slot" data-index="2">
-        <span class="hotkey-label">3</span>
-        <div class="slot-content"></div>
-      </div>
-      <div class="hotbar-slot" data-index="3">
-        <span class="hotkey-label">4</span>
-        <div class="slot-content"></div>
-      </div>
-      <div class="hotbar-slot" data-index="4">
-        <span class="hotkey-label">5</span>
-        <div class="slot-content"></div>
-      </div>
-      <div class="hotbar-slot" data-index="5">
-        <span class="hotkey-label">6</span>
-        <div class="slot-content"></div>
-      </div>
-    </div>
-
-    <!-- Layer 5: Game Over Screen -->
-    <div id="game-over-screen" class="hidden">
-      <div class="game-over-content">
-        <h1>YOU PERISHED</h1>
-        <div id="survival-stats">
-          <p>Days Survived: <span id="stat-days">0</span></p>
-          <p>Resources Gathered: <span id="stat-resources">0</span></p>
-        </div>
-        <button id="respawn-btn">Respawn</button>
       </div>
     </div>
   </div>
 
-  <script src="game.js"></script>
+  <!-- C. Station / Container Screen -->
+  <div id="chest-modal" class="modal hidden">
+    <div class="modal-window dual-chest-layout">
+      <div class="modal-header">
+        <h2 id="container-title">Storage Chest</h2>
+        <button class="modal-close" id="btn-close-chest">&times;</button>
+      </div>
+      <div class="container-body">
+        <div class="chest-section">
+          <h3>Player Bag</h3>
+          <div id="container-player-grid" class="inventory-grid"></div>
+        </div>
+        <div class="chest-divider"></div>
+        <div class="chest-section">
+          <h3>Storage / Workbench</h3>
+          <div id="chest-grid" class="inventory-grid"></div>
+        </div>
+      </div>
+      <div class="container-footer">
+        <button id="btn-take-all" class="secondary-btn">Take All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- D. Death Screen Overlay -->
+  <div id="game-over-modal" class="screen-modal hidden">
+    <div class="death-content">
+      <h1>YOU PERISHED</h1>
+      <p id="death-cause">Succumbed to Freezing Cold</p>
+      
+      <div class="survival-metrics">
+        <div class="metric-item"><span>Days Survived:</span> <span id="survived-days">1</span></div>
+        <div class="metric-item"><span>Resources Harvested:</span> <span id="metric-resources">42</span></div>
+        <div class="metric-item"><span>Creatures Slain:</span> <span id="metric-kills">0</span></div>
+        <div class="metric-item"><span>Map Explored:</span> <span id="metric-explored">4.2%</span></div>
+      </div>
+
+      <div class="death-actions">
+        <button id="btn-respawn" class="primary-btn">Respawn</button>
+        <button id="btn-respawn-new" class="secondary-btn">Re-emerge in New Location</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js" defer></script>
 </body>
 </html>
