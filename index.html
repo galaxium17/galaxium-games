@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Wildwood Trail - Top-Down Open World Survival</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Main Render Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- UI Overlay Layer -->
+    <div id="ui-overlay">
+      
+      <!-- Top Bar: Clock, Day Counter, Weather, Temperature -->
+      <div id="top-right-hud" class="hud-panel">
+        <div class="hud-row">
+          <span id="day-counter">Day 1</span>
+          <span id="time-display">08:00 AM</span>
+        </div>
+        <div class="hud-row">
+          <span id="weather-display">Weather: Clear</span>
+          <span id="temp-display">20°C</span>
+        </div>
+        <div id="day-cycle-bar-container">
+          <div id="day-cycle-bar"></div>
+        </div>
+      </div>
+
+      <!-- Mini-map Container -->
+      <div id="minimap-container" class="hud-panel">
+        <canvas id="minimap-canvas" width="140" height="140"></canvas>
+        <div id="minimap-coords">X: 0, Y: 0</div>
+      </div>
+
+      <!-- Vitals Bars (Bottom Left) -->
+      <div id="vitals-container" class="hud-panel">
+        <div class="vital-bar-wrapper">
+          <span class="vital-label">HP</span>
+          <div class="vital-bar-outer"><div id="bar-health" class="vital-bar-fill"></div></div>
+          <span id="text-health" class="vital-value">100/100</span>
+        </div>
+        <div class="vital-bar-wrapper">
+          <span class="vital-label">HUN</span>
+          <div class="vital-bar-outer"><div id="bar-hunger" class="vital-bar-fill"></div></div>
+          <span id="text-hunger" class="vital-value">100/100</span>
+        </div>
+        <div class="vital-bar-wrapper">
+          <span class="vital-label">STA</span>
+          <div class="vital-bar-outer"><div id="bar-stamina" class="vital-bar-fill"></div></div>
+          <span id="text-stamina" class="vital-value">100/100</span>
+        </div>
+      </div>
+
+      <!-- Action Context Prompt (Center-Bottom) -->
+      <div id="action-prompt" class="hidden">
+        <span id="action-key">[E]</span>
+        <span id="action-text">Gather Oak Wood</span>
+      </div>
+
+      <!-- Quickbar (Bottom Center) -->
+      <div id="quickbar-container">
+        <div id="quickbar-slots">
+          <!-- Slots 1-6 dynamically generated or rendered -->
+        </div>
+        <button id="btn-toggle-inventory" class="ui-button">Bag [TAB]</button>
+      </div>
+
+      <!-- Interactive Context Dialog / Chest Modal (Center Overlay) -->
+      <div id="chest-modal" class="modal hidden">
+        <div class="modal-header">
+          <h2>Storage Chest</h2>
+          <button class="close-modal" id="btn-close-chest">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="chest-grid" class="inventory-grid"></div>
+        </div>
+      </div>
+
+      <!-- Main Inventory & Crafting Panel (TAB / E key overlay) -->
+      <div id="inventory-modal" class="modal hidden">
+        <div class="modal-header">
+          <h2>Inventory & Crafting</h2>
+          <button class="close-modal" id="btn-close-inventory">&times;</button>
+        </div>
+        <div class="modal-body dual-column">
+          
+          <!-- Left Column: Character Stats & Inventory Grid -->
+          <div class="column-left">
+            <h3>Equipment</h3>
+            <div id="armor-slots" class="equipment-grid">
+              <div class="slot armor-slot" data-slot-type="head" title="Head Armor"></div>
+              <div class="slot armor-slot" data-slot-type="chest" title="Chest Armor"></div>
+              <div class="slot armor-slot" data-slot-type="legs" title="Legs Armor"></div>
+              <div class="slot armor-slot" data-slot-type="feet" title="Footwear"></div>
+            </div>
+            
+            <h3>Inventory (24 Slots)</h3>
+            <div id="main-inventory-grid" class="inventory-grid"></div>
+          </div>
+
+          <!-- Right Column: Crafting Categories & Recipes -->
+          <div class="column-right">
+            <h3>Crafting</h3>
+            <div id="crafting-tabs">
+              <button class="tab-btn active" data-category="ALL">All</button>
+              <button class="tab-btn" data-category="TOOLS">Tools</button>
+              <button class="tab-btn" data-category="SURVIVAL">Survival</button>
+              <button class="tab-btn" data-category="BUILDING">Building</button>
+              <button class="tab-btn" data-category="ARMOR">Armor</button>
+            </div>
+            <div id="crafting-recipe-list">
+              <!-- Dynamically populated recipe cards -->
+            </div>
+            <div id="recipe-details" class="hidden">
+              <h4 id="recipe-name">Item Name</h4>
+              <p id="recipe-desc">Description of item.</p>
+              <div id="recipe-reqs">Requirements</div>
+              <button id="btn-craft-item" class="ui-button primary">Craft Item</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Main Menu Screen -->
+      <div id="main-menu-modal" class="modal screen-modal">
+        <div class="menu-card">
+          <h1 class="game-title">WILDWOOD TRAIL</h1>
+          <p class="game-subtitle">Open-World Wilderness Survival</p>
+          <div class="menu-actions">
+            <button id="btn-start-game" class="ui-button primary giant">New World</button>
+            <button id="btn-load-game" class="ui-button secondary giant hidden">Continue Game</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div id="game-over-modal" class="modal screen-modal hidden">
+        <div class="menu-card alert">
+          <h1>YOU DIED</h1>
+          <p id="death-cause">You succumbed to the wilderness.</p>
+          <p id="survived-days">Days Survived: 0</p>
+          <button id="btn-respawn" class="ui-button primary giant">Respawn in New Life</button>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls Overlay -->
+      <div id="mobile-controls" class="touch-only">
+        <div id="joystick-zone">
+          <div id="joystick-base">
+            <div id="joystick-thumb"></div>
+          </div>
+        </div>
+        <div id="touch-action-buttons">
+          <button id="touch-btn-attack" class="touch-btn">A</button>
+          <button id="touch-btn-interact" class="touch-btn">E</button>
+          <button id="touch-btn-inv" class="touch-btn">BAG</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

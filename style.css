@@ -1,0 +1,503 @@
+/* CSS Reset & Global Styling */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0b0f12;
+  color: #e0e6ed;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#gameCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  z-index: 1;
+}
+
+#ui-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Allow interactive click events on DOM UI components */
+.hud-panel, .modal, #quickbar-container, #action-prompt, #mobile-controls {
+  pointer-events: auto;
+}
+
+/* HUD Panels Common */
+.hud-panel {
+  position: absolute;
+  background: rgba(18, 24, 32, 0.85);
+  border: 2px solid #3a4b5c;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+/* Top Right Clock HUD */
+#top-right-hud {
+  top: 16px;
+  right: 16px;
+  min-width: 180px;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #a0b2c6;
+}
+
+#day-cycle-bar-container {
+  width: 100%;
+  height: 6px;
+  background: #1a232c;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+#day-cycle-bar {
+  width: 25%;
+  height: 100%;
+  background: linear-gradient(90deg, #f39c12, #e74c3c, #2c3e50, #f1c40f);
+  transition: width 0.3s linear;
+}
+
+/* Minimap HUD */
+#minimap-container {
+  top: 16px;
+  left: 16px;
+  width: 156px;
+  height: 176px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#minimap-canvas {
+  width: 136px;
+  height: 136px;
+  border: 1px solid #2c3e50;
+  background: #000;
+  border-radius: 4px;
+}
+
+#minimap-coords {
+  font-size: 11px;
+  color: #7f8c8d;
+  margin-top: 4px;
+}
+
+/* Bottom Left Vitals */
+#vitals-container {
+  bottom: 20px;
+  left: 20px;
+  width: 220px;
+}
+
+.vital-bar-wrapper {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.vital-bar-wrapper:last-child {
+  margin-bottom: 0;
+}
+
+.vital-label {
+  width: 38px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #b0c4de;
+}
+
+.vital-bar-outer {
+  flex-grow: 1;
+  height: 12px;
+  background: #111822;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #2a3746;
+  margin: 0 8px;
+}
+
+.vital-bar-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.2s ease-out;
+}
+
+#bar-health { background: #e74c3c; }
+#bar-hunger { background: #e67e22; }
+#bar-stamina { background: #2ecc71; }
+
+.vital-value {
+  font-size: 11px;
+  width: 50px;
+  text-align: right;
+  color: #d1d8e0;
+}
+
+/* Action Prompt */
+#action-prompt {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid #f1c40f;
+  padding: 8px 18px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+}
+
+#action-key {
+  background: #f1c40f;
+  color: #000;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+#action-text {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Quickbar */
+#quickbar-container {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#quickbar-slots {
+  display: flex;
+  gap: 6px;
+  background: rgba(18, 24, 32, 0.9);
+  padding: 6px;
+  border-radius: 8px;
+  border: 2px solid #3a4b5c;
+}
+
+.slot {
+  width: 48px;
+  height: 48px;
+  background: rgba(30, 42, 56, 0.8);
+  border: 2px solid #2c3e50;
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.slot.active {
+  border-color: #f1c40f;
+  box-shadow: 0 0 8px rgba(241, 196, 15, 0.5);
+}
+
+.slot-key-num {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 10px;
+  color: #7f8c8d;
+}
+
+.slot-item-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.slot-item-count {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* Modals */
+.modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 22, 30, 0.95);
+  border: 2px solid #4a627a;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  color: #e0e6ed;
+  z-index: 100;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid #2c3e50;
+  background: rgba(25, 36, 48, 0.8);
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  color: #e74c3c;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-body.dual-column {
+  display: flex;
+  gap: 24px;
+  width: 760px;
+  height: 480px;
+}
+
+.column-left, .column-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.equipment-grid {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+/* Crafting Panel */
+#crafting-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  background: #1e2a38;
+  border: 1px solid #3a4b5c;
+  color: #a0b2c6;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tab-btn.active {
+  background: #3498db;
+  color: #fff;
+  border-color: #2980b9;
+}
+
+#crafting-recipe-list {
+  flex-grow: 1;
+  overflow-y: auto;
+  border: 1px solid #2c3e50;
+  background: rgba(10, 15, 20, 0.5);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.recipe-card {
+  padding: 8px;
+  border: 1px solid #2a3746;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #16202c;
+}
+
+.recipe-card:hover {
+  background: #202d3d;
+}
+
+.recipe-card.selected {
+  border-color: #f1c40f;
+}
+
+.recipe-card.craftable {
+  border-left: 4px solid #2ecc71;
+}
+
+.recipe-card.uncraftable {
+  opacity: 0.6;
+  border-left: 4px solid #e74c3c;
+}
+
+/* UI Buttons */
+.ui-button {
+  background: #2c3e50;
+  color: #fff;
+  border: 1px solid #4a627a;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.ui-button:hover { background: #34495e; }
+.ui-button.primary { background: #27ae60; border-color: #2ecc71; }
+.ui-button.primary:hover { background: #2ecc71; }
+.ui-button.giant { padding: 14px 32px; font-size: 18px; }
+
+/* Full Screen Modals (Menu / Death) */
+.screen-modal {
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  left: 0;
+  transform: none;
+  border: none;
+  border-radius: 0;
+  background: rgba(5, 8, 12, 0.92);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.menu-card {
+  text-align: center;
+  background: #121a24;
+  padding: 40px 60px;
+  border-radius: 12px;
+  border: 2px solid #2c3e50;
+  box-shadow: 0 0 40px rgba(0,0,0,0.9);
+}
+
+.game-title {
+  font-size: 42px;
+  letter-spacing: 4px;
+  color: #2ecc71;
+  text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+}
+
+.game-subtitle {
+  color: #7f8c8d;
+  margin-bottom: 30px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hidden { display: none !important; }
+
+/* Mobile Touch Overlay */
+.touch-only {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .touch-only { display: block; }
+  
+  #joystick-zone {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    width: 120px;
+    height: 120px;
+  }
+  
+  #joystick-base {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    position: relative;
+  }
+
+  #joystick-thumb {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    position: absolute;
+    top: 35px;
+    left: 35px;
+  }
+
+  #touch-action-buttons {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .touch-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(44, 62, 80, 0.8);
+    border: 2px solid #3498db;
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+  }
+}
