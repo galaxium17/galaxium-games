@@ -1,3 +1,19 @@
+# v0.5.0 — 2026-08-02
+
+**v0.5.0** — 2026-08-02 05:38 UTC+9
+
+# Wilderness Pioneer - Game Specification (v0.5.0)
+
+This document outlines the core architecture, mechanics, UI layout, and state management for **Wilderness Pioneer**, a 2D top-down open-world survival game implemented in HTML5 and Canvas.
+
+---
+
+# 1. Game Overview
+
+**Wilderness Pioneer** is a top-down, open-world survival game. The player is marooned in a procedurally generated wilderness and mus
+
+---
+
 # v0.4.0 — 2026-08-02
 
 **v0.4.0** — 2026-08-02 05:36 UTC+9
