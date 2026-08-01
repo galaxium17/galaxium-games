@@ -12,17 +12,21 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #0b0f12;
-  color: #e0e6ed;
+  background-color: #0b0e14;
+  color: #e2e8f0;
+}
+
+/* Crisp rendering rules for pixel art canvases */
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 #game-container {
   position: relative;
   width: 100vw;
   height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  overflow: hidden;
 }
 
 #gameCanvas {
@@ -31,9 +35,18 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
   z-index: 1;
+}
+
+#light-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
 #ui-overlay {
@@ -47,35 +60,43 @@ html, body {
 }
 
 /* Allow interactive click events on DOM UI components */
-.hud-panel, .modal, #quickbar-container, #action-prompt, #mobile-controls {
+.hud-panel, .modal, #quickbar-container, #quickbar-slots, #action-prompt, #mobile-controls, .ui-button, .close-modal {
   pointer-events: auto;
 }
 
 /* HUD Panels Common */
 .hud-panel {
   position: absolute;
-  background: rgba(18, 24, 32, 0.85);
-  border: 2px solid #3a4b5c;
+  background: rgba(15, 20, 28, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  padding: 10px;
+  padding: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
 }
 
-/* Top Right Clock HUD */
+/* Top Right Clock HUD (#top-right-hud) */
 #top-right-hud {
-  top: 16px;
-  right: 16px;
+  top: 20px;
+  right: 20px;
+  background: rgba(15, 20, 28, 0.75);
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-align: right;
   min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .hud-row {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
+  gap: 12px;
   font-size: 13px;
   font-weight: 600;
-  color: #a0b2c6;
+  color: #a0aec0;
 }
 
 #day-cycle-bar-container {
@@ -96,9 +117,9 @@ html, body {
 
 /* Minimap HUD */
 #minimap-container {
-  top: 16px;
-  left: 16px;
-  width: 156px;
+  top: 20px;
+  left: 20px;
+  width: 160px;
   height: 176px;
   display: flex;
   flex-direction: column;
@@ -108,49 +129,54 @@ html, body {
 #minimap-canvas {
   width: 136px;
   height: 136px;
-  border: 1px solid #2c3e50;
+  border: 1px solid #2d3748;
   background: #000;
   border-radius: 4px;
 }
 
 #minimap-coords {
   font-size: 11px;
-  color: #7f8c8d;
-  margin-top: 4px;
+  color: #a0aec0;
+  margin-top: 6px;
 }
 
-/* Bottom Left Vitals */
+/* Bottom Left Vitals (#vitals-container) */
 #vitals-container {
-  bottom: 20px;
-  left: 20px;
-  width: 220px;
+  top: 20px;
+  left: 200px; /* Offset to avoid minimap overlap if side-by-side, or adjust as needed */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(15, 20, 28, 0.75);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  width: 240px;
 }
 
 .vital-bar-wrapper {
   display: flex;
   align-items: center;
-  margin-bottom: 8px;
-}
-
-.vital-bar-wrapper:last-child {
-  margin-bottom: 0;
+  gap: 8px;
 }
 
 .vital-label {
-  width: 38px;
-  font-size: 12px;
+  width: 32px;
+  font-size: 11px;
   font-weight: bold;
-  color: #b0c4de;
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
 }
 
 .vital-bar-outer {
-  flex-grow: 1;
-  height: 12px;
-  background: #111822;
-  border-radius: 6px;
+  width: 200px;
+  height: 18px;
+  background: #1a212d;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid #2a3746;
-  margin: 0 8px;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
 .vital-bar-fill {
@@ -159,15 +185,19 @@ html, body {
   transition: width 0.2s ease-out;
 }
 
-#bar-health { background: #e74c3c; }
-#bar-hunger { background: #e67e22; }
-#bar-stamina { background: #2ecc71; }
+#bar-health { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+#bar-hunger { background: linear-gradient(90deg, #f39c12, #d35400); }
+#bar-stamina { background: linear-gradient(90deg, #2ecc71, #27ae60); }
 
 .vital-value {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: 11px;
-  width: 50px;
-  text-align: right;
-  color: #d1d8e0;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+  pointer-events: none;
 }
 
 /* Action Prompt */
@@ -176,18 +206,18 @@ html, body {
   bottom: 100px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.85);
-  border: 1px solid #f1c40f;
+  background: rgba(15, 20, 25, 0.95);
+  border: 1px solid #f6e05e;
   padding: 8px 18px;
   border-radius: 20px;
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+  box-shadow: 0 0 10px rgba(246, 224, 94, 0.3);
 }
 
 #action-key {
-  background: #f1c40f;
+  background: #f6e05e;
   color: #000;
   font-weight: bold;
   padding: 2px 8px;
@@ -201,7 +231,7 @@ html, body {
   font-weight: 500;
 }
 
-/* Quickbar */
+/* Quickbar & Hotbar (#quickbar-container) */
 #quickbar-container {
   position: absolute;
   bottom: 20px;
@@ -210,33 +240,40 @@ html, body {
   display: flex;
   align-items: center;
   gap: 12px;
+  background: rgba(15, 20, 28, 0.85);
+  padding: 8px;
+  border-radius: 10px;
+  border: 2px solid #2d3748;
 }
 
 #quickbar-slots {
   display: flex;
   gap: 6px;
-  background: rgba(18, 24, 32, 0.9);
-  padding: 6px;
-  border-radius: 8px;
-  border: 2px solid #3a4b5c;
 }
 
 .slot {
-  width: 48px;
-  height: 48px;
-  background: rgba(30, 42, 56, 0.8);
-  border: 2px solid #2c3e50;
+  width: 52px;
+  height: 52px;
+  background: #1a202c;
+  border: 2px solid #4a5568;
   border-radius: 6px;
   position: relative;
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: all 0.15s ease;
+}
+
+.slot:hover {
+  border-color: #88c0d0;
+  background: #2d3748;
 }
 
 .slot.active {
-  border-color: #f1c40f;
-  box-shadow: 0 0 8px rgba(241, 196, 15, 0.5);
+  border-color: #f6e05e;
+  box-shadow: 0 0 10px rgba(246, 224, 94, 0.5);
+  transform: translateY(-4px);
 }
 
 .slot-key-num {
@@ -244,12 +281,15 @@ html, body {
   top: 2px;
   left: 4px;
   font-size: 10px;
-  color: #7f8c8d;
+  color: #a0aec0;
+  font-weight: bold;
 }
 
 .slot-item-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  display: block;
   object-fit: contain;
 }
 
@@ -257,133 +297,219 @@ html, body {
   position: absolute;
   bottom: 2px;
   right: 4px;
-  font-size: 11px;
+  font-size: 12px;
+  color: #ffffff;
   font-weight: bold;
-  color: #fff;
   text-shadow: 1px 1px 2px #000;
 }
 
-/* Modals */
-.modal {
+/* Modals & Inventory Container (#inventory-modal) */
+#inventory-modal {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(15, 22, 30, 0.95);
-  border: 2px solid #4a627a;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-  color: #e0e6ed;
-  z-index: 100;
+  width: 820px;
+  max-width: 95vw;
+  height: 540px;
+  background: rgba(20, 26, 38, 0.95);
+  border: 2px solid #3b4252;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+  z-index: 20;
+  color: #eceff4;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
-  border-bottom: 1px solid #2c3e50;
+  padding: 14px 20px;
+  border-bottom: 1px solid #2e3440;
   background: rgba(25, 36, 48, 0.8);
+  color: #eceff4;
+  font-weight: bold;
 }
 
 .close-modal {
   background: none;
   border: none;
-  color: #e74c3c;
+  color: #bf616a;
   font-size: 24px;
   cursor: pointer;
 }
 
 .modal-body {
-  padding: 20px;
+  display: flex;
+  height: calc(100% - 50px);
+  padding: 16px;
+  gap: 16px;
 }
 
 .modal-body.dual-column {
   display: flex;
-  gap: 24px;
-  width: 760px;
-  height: 480px;
+  gap: 16px;
 }
 
-.column-left, .column-right {
-  flex: 1;
+.column-left {
+  width: 45%;
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.column-right {
+  width: 55%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 1px solid #3b4252;
+  padding-left: 16px;
+}
+
+.column-left h3, .column-right h3 {
+  font-size: 14px;
+  color: #d8dee9;
+  font-weight: 600;
 }
 
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 6px;
-  margin-top: 10px;
+  overflow-y: auto;
+  max-height: 340px;
+}
+
+.inventory-grid .slot {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #2e3440;
+  border: 1px solid #4c566a;
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+}
+
+.inventory-grid .slot:hover {
+  border-color: #88c0d0;
+  background: #3b4252;
+  transform: none;
+}
+
+.inventory-grid .slot.empty {
+  opacity: 0.6;
 }
 
 .equipment-grid {
   display: flex;
   gap: 10px;
-  margin-top: 8px;
-  margin-bottom: 16px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.equipment-grid .slot {
+  width: 48px;
+  height: 48px;
+  background: #2e3440;
+  border: 1px solid #4c566a;
+  border-radius: 6px;
 }
 
 /* Crafting Panel */
 #crafting-tabs {
   display: flex;
-  gap: 4px;
-  margin-bottom: 10px;
+  gap: 6px;
+  border-bottom: 1px solid #3b4252;
+  padding-bottom: 8px;
 }
 
 .tab-btn {
-  background: #1e2a38;
-  border: 1px solid #3a4b5c;
-  color: #a0b2c6;
   padding: 6px 12px;
+  font-size: 12px;
+  background: #2e3440;
+  color: #d8dee9;
+  border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.tab-btn:hover {
+  background: #3b4252;
 }
 
 .tab-btn.active {
-  background: #3498db;
-  color: #fff;
-  border-color: #2980b9;
+  background: #88c0d0;
+  color: #2e3440;
+  font-weight: bold;
 }
 
 #crafting-recipe-list {
-  flex-grow: 1;
+  flex: 1;
   overflow-y: auto;
-  border: 1px solid #2c3e50;
-  background: rgba(10, 15, 20, 0.5);
-  border-radius: 6px;
-  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
 }
 
 .recipe-card {
-  padding: 8px;
-  border: 1px solid #2a3746;
-  border-radius: 4px;
-  margin-bottom: 6px;
-  cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  background: #16202c;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #2e3440;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .recipe-card:hover {
-  background: #202d3d;
-}
-
-.recipe-card.selected {
-  border-color: #f1c40f;
+  background: #3b4252;
 }
 
 .recipe-card.craftable {
-  border-left: 4px solid #2ecc71;
+  border-color: #a3be8c;
 }
 
-.recipe-card.uncraftable {
-  opacity: 0.6;
-  border-left: 4px solid #e74c3c;
+.recipe-card.uncraftable, .recipe-card.missing-mats {
+  opacity: 0.5;
+  border-color: #bf616a;
+}
+
+.recipe-card.selected {
+  background: #434c5e;
+  border-color: #88c0d0;
+}
+
+#recipe-details {
+  background: rgba(30, 38, 50, 0.6);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #3b4252;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#recipe-name {
+  font-size: 13px;
+  color: #88c0d0;
+}
+
+#recipe-desc {
+  font-size: 11px;
+  color: #a0aec0;
+}
+
+#recipe-reqs {
+  font-size: 11px;
+  color: #d8dee9;
 }
 
 /* UI Buttons */
@@ -403,49 +529,112 @@ html, body {
 .ui-button.primary:hover { background: #2ecc71; }
 .ui-button.giant { padding: 14px 32px; font-size: 18px; }
 
-/* Full Screen Modals (Menu / Death) */
+/* Full Screen Modals (Menu / Death) (#game-over-modal, #main-menu-modal) */
 .screen-modal {
-  width: 100vw;
-  height: 100vh;
+  position: absolute;
   top: 0;
   left: 0;
+  width: 100vw;
+  height: 100vh;
   transform: none;
   border: none;
   border-radius: 0;
-  background: rgba(5, 8, 12, 0.92);
+  background: rgba(12, 10, 15, 0.92);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 20px;
+  color: #eceff4;
+  z-index: 30;
 }
 
 .menu-card {
   text-align: center;
-  background: #121a24;
+  background: #1e232a;
   padding: 40px 60px;
-  border-radius: 12px;
-  border: 2px solid #2c3e50;
+  border-radius: 8px;
+  border: 1px solid #3b4252;
   box-shadow: 0 0 40px rgba(0,0,0,0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu-card.alert h1 {
+  font-size: 48px;
+  color: #bf616a;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(191, 97, 106, 0.6);
 }
 
 .game-title {
   font-size: 42px;
   letter-spacing: 4px;
-  color: #2ecc71;
-  text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+  color: #a3be8c;
+  text-shadow: 0 0 20px rgba(163, 190, 140, 0.6);
 }
 
 .game-subtitle {
   color: #7f8c8d;
-  margin-bottom: 30px;
+  margin-bottom: 10px;
 }
 
 .menu-actions {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
 }
 
-.hidden { display: none !important; }
+#restart-btn, #btn-respawn {
+  padding: 12px 32px;
+  font-size: 18px;
+  font-weight: bold;
+  background: #a3be8c;
+  color: #2e3440;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#restart-btn:hover, #btn-respawn:hover {
+  background: #b48ead;
+  transform: scale(1.05);
+}
+
+/* Tooltip Styling (#tooltip) */
+#tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 20, 25, 0.95);
+  border: 1px solid #88c0d0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  z-index: 100;
+  max-width: 220px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* Utility Classes & Animation Keyframes */
+.hidden {
+  display: none !important;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: inset 0 0 0px red; }
+  50% { box-shadow: inset 0 0 15px red; }
+  100% { box-shadow: inset 0 0 0px red; }
+}
+
+.low-health-warning {
+  animation: pulse-red 1.5s infinite;
+}
 
 /* Mobile Touch Overlay */
 .touch-only {
@@ -499,5 +688,6 @@ html, body {
     color: #fff;
     font-weight: bold;
     font-size: 16px;
+    cursor: pointer;
   }
 }
